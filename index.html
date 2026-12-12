@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04070a">
+<meta name="description" content="SOCbox: a local-first defensive security toolkit. Cipher lab, hash generator, HTTP security headers & TLS checker, phishing triage, private-network port check.">
+<title>SOCbox // Security Operations Toolkit</title>
+<link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(assets/fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(assets/fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#04070a;--ink:#e6fff4;--mut:#8aa89c;--dim:#52695f;--g:#39ffa0;--c:#2fd8ff;--v:#a78bfa;--w:#ffb454;--r:#ff4d6d;--ln:rgba(120,255,200,.14);--ln2:rgba(120,255,200,.28);--glass:rgba(8,16,16,.58);--disp:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 14px/1.6 var(--mono);overflow-x:hidden}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-3}
+.veil{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(1100px 600px at 50% -10%,rgba(47,216,255,.12),transparent 70%),radial-gradient(900px 600px at 100% 100%,rgba(167,139,250,.1),transparent 70%),radial-gradient(ellipse at center,transparent 35%,rgba(2,4,6,.85))}
+.scan{position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.scan:after{content:"";position:absolute;left:0;right:0;height:140px;top:-140px;background:linear-gradient(180deg,transparent,rgba(57,255,160,.06),transparent);animation:sweep 7s linear infinite}
+@keyframes sweep{to{transform:translateY(calc(100vh + 280px))}}
+.wrap{max-width:1180px;margin:auto;padding:0 28px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+.glass{background:var(--glass);border:1px solid var(--ln);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.45)}
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;height:78px}
+.logo{display:flex;align-items:center;gap:12px;font:700 21px var(--disp);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.logo b{color:var(--g);font-weight:700}
+.mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--ln2);background:linear-gradient(140deg,rgba(57,255,160,.2),rgba(47,216,255,.08));box-shadow:0 0 28px rgba(57,255,160,.25);color:var(--g)}
+.mark svg,.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--ln);border-radius:99px;font-size:10px;letter-spacing:.12em;color:var(--mut);background:rgba(0,0,0,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* hero */
+.hero{padding:56px 0 36px}
+.tag{display:inline-block;color:var(--c);font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:18px}
+h1{margin:0;font:700 clamp(40px,7.2vw,92px)/.96 var(--disp);letter-spacing:-.055em}
+h1 .gl{position:relative;display:inline-block;color:transparent;background:linear-gradient(95deg,var(--g),var(--c) 55%,var(--v));-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:shift 8s ease-in-out infinite alternate}
+@keyframes shift{to{background-position:100% 0}}
+.term{margin-top:26px;display:flex;gap:10px;align-items:center;color:var(--mut);font-size:14px;min-height:24px}
+.term i{color:var(--g);font-style:normal}
+.caret{width:9px;height:17px;background:var(--g);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 22px}
+.stat{padding:16px 18px;border-radius:16px}
+.stat small{display:block;color:var(--dim);font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+.stat strong{display:block;margin-top:6px;font:700 22px var(--disp);letter-spacing:-.02em}
+.stat strong em{font-style:normal;color:var(--g)}
+/* nav */
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tab{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:15px 16px;border-radius:16px;border:1px solid var(--ln);background:var(--glass);backdrop-filter:blur(14px);transition:.25s;overflow:hidden}
+.tab:hover{transform:translateY(-3px);border-color:var(--ln2)}
+.tab .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;border:1px solid var(--ln);color:var(--mut);transition:.25s}
+.tab strong{display:block;font:700 15px var(--disp);letter-spacing:-.01em}
+.tab span.s{display:block;color:var(--dim);font-size:10px;margin-top:1px}
+.tab[aria-selected=true]{border-color:rgba(57,255,160,.55);box-shadow:0 0 40px rgba(57,255,160,.12),inset 0 0 30px rgba(57,255,160,.05)}
+.tab[aria-selected=true] .ic{color:var(--g);border-color:rgba(57,255,160,.5);background:rgba(57,255,160,.1);box-shadow:0 0 18px rgba(57,255,160,.3)}
+.tab[aria-selected=true]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent)}
+/* panel */
+.panel{border-radius:22px;overflow:hidden;margin-bottom:40px}
+.panel[hidden],.mode[hidden],.out[hidden]{display:none}
+.panel:not([hidden]){animation:in .45s cubic-bezier(.2,.8,.25,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.ph{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:22px 26px;border-bottom:1px solid var(--ln)}
+.ph h2{margin:0;font:700 22px var(--disp);letter-spacing:-.03em}
+.ph p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.scope{white-space:nowrap;padding:6px 11px;border:1px solid var(--ln2);border-radius:99px;color:var(--g);font-size:10px;letter-spacing:.14em;background:rgba(57,255,160,.06)}
+.pb{padding:24px 26px 28px}
+.modes{display:flex;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--ln);border-radius:12px;background:rgba(0,0,0,.35);overflow:auto}
+.mt{flex:1;min-width:92px;border:0;border-radius:8px;padding:9px;background:none;color:var(--mut);font-size:11px;letter-spacing:.1em;transition:.2s}
+.mt[aria-selected=true]{background:rgba(57,255,160,.14);color:var(--g);box-shadow:inset 0 0 0 1px rgba(57,255,160,.3)}
+.f{display:grid;gap:8px;margin-bottom:18px}
+.f label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a9cbbc}
+.f label span{color:var(--dim);letter-spacing:0;text-transform:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.in{width:100%;border:1px solid var(--ln2);border-radius:12px;background:rgba(0,0,0,.5);color:var(--ink);outline:0;transition:.2s;font-size:13px}
+input.in,select.in{height:46px;padding:0 14px}
+textarea.in{min-height:140px;padding:14px;resize:vertical;line-height:1.7}
+.in:focus{border-color:var(--g);box-shadow:0 0 0 4px rgba(57,255,160,.1),0 0 24px rgba(57,255,160,.12)}
+.in::placeholder{color:#3b4f47}
+select.in option{background:#071010}
+.act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.btn{position:relative;overflow:hidden;min-height:44px;padding:0 22px;border:0;border-radius:11px;font:700 13px var(--disp);letter-spacing:.02em;color:#02110a;background:linear-gradient(100deg,var(--g),var(--c));box-shadow:0 10px 30px rgba(57,255,160,.2);transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(57,255,160,.35)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:.6s}
+.btn:hover:before{left:130%}
+.st{font-size:11px;color:var(--dim)}.st[data-s=ok]{color:var(--g)}.st[data-s=err]{color:var(--r)}
+.hint{margin:0 0 6px;color:var(--dim);font-size:11px}
+.note{margin:16px 0;padding:12px 14px;border-left:2px solid var(--w);border-radius:0 10px 10px 0;background:rgba(255,180,84,.07);color:#e0c79c;font-size:11px}
+code{color:var(--c)}
+.out{margin-top:24px;border:1px solid var(--ln2);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.55);animation:in .35s both}
+.oh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);color:var(--dim);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.cp{border:1px solid var(--ln2);border-radius:7px;background:none;color:var(--mut);padding:4px 10px;font-size:10px;letter-spacing:.1em}.cp:hover{color:var(--g);border-color:var(--g)}
+.ov{max-height:320px;overflow:auto;padding:16px;color:var(--g);white-space:pre-wrap;word-break:break-all;font-size:13px;line-height:1.75;text-shadow:0 0 12px rgba(57,255,160,.35)}
+.risk{display:flex;align-items:center;gap:18px;padding:20px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 22px var(--disp);background:conic-gradient(var(--rc,var(--g)) calc(var(--p)*1%),rgba(255,255,255,.07) 0);position:relative;flex:none}
+.ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#050b0b}
+.ring span{position:relative}
+.rt{font:700 18px var(--disp)}.rh{color:var(--mut);font-size:11px;word-break:break-all}
+.pill{margin-left:auto;padding:5px 11px;border-radius:99px;border:1px solid var(--rc,var(--g));color:var(--rc,var(--g));font-size:10px;letter-spacing:.14em;white-space:nowrap}
+.sig{list-style:none;margin:0;padding:0 20px 18px;display:grid;gap:9px;font-size:12px;color:#bcd6cb}
+.sig li:before{content:"> ";color:var(--w)}
+.disc{padding:12px 20px;border-top:1px solid var(--ln);color:var(--dim);font-size:10px}
+.bl{list-style:none;margin:0;padding:0 18px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bl li{padding:12px;border:1px solid var(--ln);border-radius:11px;background:rgba(255,255,255,.03);font-size:12px;word-break:break-word}
+.bl li small{display:block;color:var(--dim);font-size:10px;margin-top:4px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.badge{padding:2px 7px;border-radius:6px;font-size:9px;letter-spacing:.12em;border:1px solid currentColor}
+.tlsbox{margin:0 18px 16px;padding:12px 14px;border:1px solid var(--ln);border-radius:11px;background:rgba(47,216,255,.04);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11px}
+.tlsbox small{display:block;color:var(--dim);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.tlsbox span{display:block;color:var(--ink);margin-top:2px;word-break:break-word}
+.pr{padding:18px}.pr strong{font:700 20px var(--disp)}
+.chipp{display:inline-block;margin:6px 6px 0 0;padding:6px 11px;border:1px solid rgba(57,255,160,.4);border-radius:8px;color:var(--g);background:rgba(57,255,160,.08);font-size:11px;animation:in .4s both}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 0 32px;border-top:1px solid var(--ln);color:var(--dim);font-size:10px;letter-spacing:.08em}
+.foot b{color:var(--g);font-weight:600}
+@media(max-width:860px){.stats,.nav{grid-template-columns:repeat(2,1fr)}.chips .chip:last-child{display:none}.tlsbox{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.wrap{padding:0 14px}.row,.bl,.tlsbox{grid-template-columns:1fr}.ph{flex-direction:column;align-items:flex-start}.pb,.ph{padding-left:16px;padding-right:16px}.tab .s{display:none}.risk{flex-wrap:wrap}.pill{margin:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas><div class="veil"></div><div class="scan"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="s" viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.5-2.8 7.6-7 9.5-4.2-1.9-7-5-7-9.5V6l7-3Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+<symbol id="k" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="h" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M9 14l2 2 4-4"/></symbol>
+<symbol id="p" viewBox="0 0 24 24"><path d="M3 12a14 14 0 0 1 18 0M6 15a9 9 0 0 1 12 0M9 18a4 4 0 0 1 6 0"/><path d="M12 21h.01"/></symbol>
+<symbol id="n" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+</svg>
+<div class="wrap">
+<header class="top"><a class="logo" href="#"><span class="mark"><svg><use href="#s"/></svg></span><span>SOC<b>box</b></span></a><div class="chips"><span class="chip"><i class="dot"></i>LOCAL-FIRST</span><span class="chip">BUILD 03.00</span></div></header>
+<main>
+<section class="hero">
+<span class="tag">// analyst console / 04 utilities</span>
+<h1>Defensive security,<br><span class="gl">zero noise.</span></h1>
+<div class="term"><i>root@socbox:~$</i><span id="typed"></span><span class="caret"></span></div>
+<div class="stats">
+<div class="glass stat"><small>Utilities</small><strong>04</strong></div>
+<div class="glass stat"><small>Runtime</small><strong><em>Stdlib</em> Python</strong></div>
+<div class="glass stat"><small>Telemetry</small><strong>None</strong></div>
+<div class="glass stat"><small>Scan scope</small><strong>Private</strong></div>
+</div>
+</section>
+
+<nav class="nav" role="tablist" aria-label="Tools">
+<button class="tab" role="tab" data-t="crypto" aria-selected="true"><span class="ic"><svg><use href="#k"/></svg></span><span><strong>Cipher lab</strong><span class="s">Caesar and hashes</span></span></button>
+<button class="tab" role="tab" data-t="headers" aria-selected="false"><span class="ic"><svg><use href="#h"/></svg></span><span><strong>Headers &amp; TLS</strong><span class="s">HTTP policy &amp; cert</span></span></button>
+<button class="tab" role="tab" data-t="phish" aria-selected="false"><span class="ic"><svg><use href="#p"/></svg></span><span><strong>Phishing scan</strong><span class="s">Offline URL triage</span></span></button>
+<button class="tab" role="tab" data-t="ports" aria-selected="false"><span class="ic"><svg><use href="#n"/></svg></span><span><strong>Port scan</strong><span class="s">Private targets</span></span></button>
+</nav>
+
+<section class="panel glass" data-p="crypto">
+<div class="ph"><div><h2>Caesar cipher and hash lab</h2><p>Transform text or produce a standard digest.</p></div><span class="scope">LOCAL PROCESSING</span></div>
+<div class="pb">
+<div class="modes" role="tablist"><button class="mt" data-m="encode" aria-selected="true">ENCODE</button><button class="mt" data-m="decode" aria-selected="false">DECODE</button><button class="mt" data-m="brute" aria-selected="false">BRUTE FORCE</button><button class="mt" data-m="hash" aria-selected="false">HASH</button></div>
+<form class="mode" id="f-caesar"><div class="f"><label for="c-text">Input <span>/ max 100,000 chars</span></label><textarea class="in" id="c-text" maxlength="100000" placeholder="Type or paste text..." required></textarea></div><div class="f"><label for="c-shift">Shift <span>/ 0 to 1,000,000</span></label><input class="in" id="c-shift" type="number" min="0" max="1000000" value="3" required></div><div class="act"><button class="btn">Run transform</button><span class="st" id="st-caesar" role="status"></span></div></form>
+<form class="mode" id="f-brute" hidden><div class="f"><label for="b-text">Ciphertext <span>/ all 25 shifts</span></label><textarea class="in" id="b-text" maxlength="100000" placeholder="Paste Caesar ciphertext..." required></textarea></div><div class="act"><button class="btn">Generate 25 shifts</button><span class="st" id="st-brute" role="status"></span></div></form>
+<form class="mode" id="f-hash" hidden><div class="f"><label for="h-text">Input</label><textarea class="in" id="h-text" maxlength="100000" placeholder="Text to hash..." required></textarea></div><div class="row"><div class="f"><label for="h-alg">Algorithm</label><select class="in" id="h-alg"><option value="md5">MD5</option><option value="sha256" selected>SHA-256</option><option value="sha384">SHA-384</option><option value="sha512">SHA-512</option><option value="sha3_256">SHA3-256</option><option value="blake2b">BLAKE2b</option></select></div><div class="f"><label>Encoding</label><div class="in" style="display:flex;align-items:center;padding:0 14px;color:var(--mut)">UTF-8</div></div></div><p class="hint">Hashes are one-way digests, not encryption. MD5 is for legacy identification only.</p><div class="act"><button class="btn">Generate hash</button><span class="st" id="st-hash" role="status"></span></div></form>
+<div class="out" id="o-crypto" hidden><div class="oh"><span id="o-label">RESULT</span><button class="cp" data-copy="o-val">COPY</button></div><div class="ov" id="o-val"></div></div>
+</div></section>
+
+<section class="panel glass" data-p="headers" hidden>
+<div class="ph"><div><h2>HTTP security headers &amp; TLS</h2><p>Inspect defensive response headers and SSL/TLS certificate details.</p></div><span class="scope">TLS &amp; HEADER AUDIT</span></div>
+<div class="pb"><form id="f-headers"><div class="f"><label for="h-url">Target URL <span>/ public domain or HTTPS link</span></label><input class="in" id="h-url" maxlength="2048" placeholder="https://example.com" autocomplete="off" spellcheck="false" required></div><p class="hint">Audits <code>CSP</code>, <code>HSTS</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, and TLS certificate metadata. Private and local IPs are blocked.</p><div class="act"><button class="btn">Inspect target</button><span class="st" id="st-headers" role="status"></span></div></form>
+<div class="out" id="o-headers" hidden>
+<div class="risk"><div class="ring" id="h-ring"><span id="h-grade">A</span></div><div><div class="rt" id="h-title"></div><div class="rh" id="h-final"></div></div><span class="pill" id="h-pill"></span></div>
+<div class="tlsbox" id="h-tls"></div>
+<ul class="bl" id="h-list"></ul>
+<ul class="sig" id="h-leaks" hidden></ul>
+<div class="disc" id="h-disc"></div>
+</div></div></section>
+
+<section class="panel glass" data-p="phish" hidden>
+<div class="ph"><div><h2>Phishing URL scanner</h2><p>Structural heuristics. Nothing is fetched or visited.</p></div><span class="scope">OFFLINE HEURISTICS</span></div>
+<div class="pb"><form id="f-phish"><div class="f"><label for="u-url">URL <span>/ domain or full link</span></label><input class="in" id="u-url" maxlength="4096" placeholder="https://example.com/login" autocomplete="off" spellcheck="false" required></div><div class="act"><button class="btn">Inspect URL</button><span class="st" id="st-phish" role="status"></span></div></form>
+<div class="out" id="o-phish" hidden><div class="risk"><div class="ring" id="ring"><span id="p-score">0</span></div><div><div class="rt" id="p-title"></div><div class="rh" id="p-host"></div></div><span class="pill" id="p-pill"></span></div><ul class="sig" id="p-reasons"></ul><div class="disc" id="p-disc"></div></div></div></section>
+
+<section class="panel glass" data-p="ports" hidden>
+<div class="ph"><div><h2>Private-network port scanner</h2><p>Bounded TCP connect checks against one authorized IP.</p></div><span class="scope">AUTHORIZED SCOPE</span></div>
+<div class="pb"><form id="f-ports"><div class="row"><div class="f"><label for="t-host">Target <span>/ IP literal or localhost</span></label><input class="in" id="t-host" maxlength="128" placeholder="192.168.1.10" autocomplete="off" required></div><div class="f"><label for="t-ports">Ports <span>/ up to 128</span></label><input class="in" id="t-ports" maxlength="1024" value="22,53,80,443,8080,8443" required></div></div><p class="hint">Comma-separated ports or ranges: <code>22,80,443</code> or <code>8000-8010</code>. Public IPs, DNS names, CIDR ranges and oversized scans are blocked.</p><div class="note">Scan only systems you own or are explicitly authorized to test. This is TCP reachability, not a vulnerability assessment.</div><div class="act"><button class="btn">Scan ports</button><span class="st" id="st-ports" role="status"></span></div></form>
+<div class="out" id="o-ports" hidden><div class="oh"><span>SCAN RESULTS</span><span id="t-label"></span></div><div class="pr"><strong id="t-count"></strong><div class="rh" id="t-meta" style="margin:4px 0 8px"></div><div id="t-open"></div></div><div class="disc">Results reflect attempts from the machine running SOCbox. Firewalls and routing affect visibility.</div></div></div></section>
+</main>
+<footer class="foot"><span>SOCbox / <b>DEFENSIVE UTILITIES</b></span><span>Built with ❤️ By HAMID, ARMAGHAN, BASIT, SYED AQEEL</span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),Q=s=>[...document.querySelectorAll(s)];
+/* cyber rain */
+(()=>{const cv=$("rain"),x=cv.getContext("2d"),G="01ABCDEF0123456789<>{}[]/\\#$%&*+=ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ",S=16;let W,H,col,y,sp,id,last=0;
+const rs=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);col=Math.ceil(innerWidth/S);y=Array.from({length:col},()=>Math.random()*-60);sp=Array.from({length:col},()=>.35+Math.random()*.9);x.fillStyle="#04070a";x.fillRect(0,0,innerWidth,innerHeight)};
+const draw=t=>{id=requestAnimationFrame(draw);if(t-last<45)return;last=t;x.fillStyle="rgba(4,7,10,.13)";x.fillRect(0,0,innerWidth,innerHeight);x.font=S-2+"px JetBrains Mono,monospace";
+for(let i=0;i<col;i++){const c=G[Math.random()*G.length|0],px=i*S,py=y[i]*S;x.fillStyle=Math.random()<.04?"#e6fff4":i%11===0?"#2fd8ff":"#39ffa0";x.globalAlpha=.55;x.fillText(c,px,py);x.globalAlpha=1;y[i]+=sp[i];if(py>innerHeight&&Math.random()>.975)y[i]=Math.random()*-30}};
+addEventListener("resize",rs);rs();
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){for(let k=0;k<90;k++)draw(k*50);cancelAnimationFrame(id);return}
+document.addEventListener("visibilitychange",()=>document.hidden?cancelAnimationFrame(id):id=requestAnimationFrame(draw));id=requestAnimationFrame(draw)})();
+/* typed line */
+(()=>{const L=["python3 server.py --port 8000","audit --url https://example.com --tls --headers","scan --target 192.168.1.10 --ports 22,80,443","phish --url https://secure-login.example"],el=$("typed");let i=0,j=0,d=1;
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=L[0];return}
+const t=()=>{el.textContent=L[i].slice(0,j);j+=d;let w=d>0?55:22;if(j>L[i].length+1){d=-1;w=1400}else if(j<0){d=1;j=0;i=(i+1)%L.length;w=350}setTimeout(t,w)};t()})();
+/* tabs */
+Q(".tab").forEach(b=>b.onclick=()=>{Q(".tab").forEach(t=>t.setAttribute("aria-selected",t===b));Q("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)});
+let mode="encode";const FM={encode:"f-caesar",decode:"f-caesar",brute:"f-brute",hash:"f-hash"};
+Q(".mt").forEach(b=>b.onclick=()=>{mode=b.dataset.m;Q(".mt").forEach(t=>t.setAttribute("aria-selected",t===b));Q(".mode").forEach(f=>f.hidden=f.id!==FM[mode]);$("o-crypto").hidden=true});
+/* helpers */
+const st=(id,t,s="")=>{const n=$(id);n.textContent=t;n.dataset.s=s};
+async function post(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});let d;try{d=await r.json()}catch{throw Error("Unexpected server response. Run the app through server.py.")}if(!r.ok)throw Error(d.error||"Request failed.");return d}
+function bind(form,sid,busy,fn){$(form).addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter||$(form).querySelector(".btn"),o=b.textContent;b.disabled=true;b.textContent=busy;st(sid,"Working...");try{await fn();}catch(x){st(sid,x.message,"err");return}finally{b.disabled=false;b.textContent=o}})}
+const show=(l,v)=>{$("o-label").textContent=l;$("o-val").textContent=v;$("o-crypto").hidden=false};
+bind("f-caesar","st-caesar","Working...",async()=>{const d=await post("/api/caesar",{text:$("c-text").value,shift:Number($("c-shift").value),action:mode});show(mode.toUpperCase()+" RESULT",d.result);st("st-caesar","Done","ok")});
+bind("f-brute","st-brute","Generating...",async()=>{const d=await post("/api/caesar-bruteforce",{text:$("b-text").value});show("25 SHIFT CANDIDATES",d.results.map(r=>"SHIFT "+String(r.shift).padStart(2,"0")+"  "+r.result).join("\n"));st("st-brute","Done","ok")});
+bind("f-hash","st-hash","Hashing...",async()=>{const a=$("h-alg").value,d=await post("/api/hash",{text:$("h-text").value,algorithm:a});show(a.toUpperCase()+" DIGEST",d.digest);st("st-hash","Done","ok")});
+bind("f-headers","st-headers","Inspecting...",async()=>{
+const d=await post("/api/headers",{url:$("h-url").value});
+const col=d.score>=75?"var(--g)":d.score>=35?"var(--w)":"var(--r)";
+const ring=$("h-ring");ring.style.setProperty("--p",d.score);ring.style.setProperty("--rc",col);
+$("h-grade").textContent=d.grade;$("h-grade").style.color=col;
+$("h-title").textContent="Security Grade "+d.grade+" ("+d.score+"/100)";
+$("h-final").textContent="HTTP "+d.status_code+" · "+d.final_url;
+const pill=$("h-pill");pill.style.setProperty("--rc",d.tls.enabled&&d.tls.verified?"var(--c)":"var(--w)");
+pill.textContent=d.tls.enabled?(d.tls.protocol+(d.tls.verified?"":" (UNVERIFIED)")):"NO TLS";
+const tls=$("h-tls");tls.replaceChildren();
+const exp=d.tls.days_remaining!==null?(d.tls.not_after+" ("+d.tls.days_remaining+"d left)"):(d.tls.verification_error||"N/A");
+[["TLS Protocol",d.tls.protocol],["Cipher Suite",d.tls.cipher],["Issuer",d.tls.issuer],["Subject",d.tls.subject],["Certificate Validity",exp],["SAN Count",String(d.tls.san_count)]].forEach(([k,v])=>{
+const box=document.createElement("div"),sm=document.createElement("small"),sp=document.createElement("span");sm.textContent=k;sp.textContent=v||"N/A";box.append(sm,sp);tls.append(box)});
+const list=$("h-list");list.replaceChildren();
+d.headers.forEach(h=>{
+const li=document.createElement("li"),top=document.createElement("div"),nm=document.createElement("strong"),bg=document.createElement("span"),sm=document.createElement("small");
+top.className="htop";nm.textContent=h.name;bg.className="badge";
+const sc=h.status==="pass"?"var(--g)":h.status==="warn"?"var(--w)":"var(--r)";
+bg.style.color=sc;bg.textContent=h.status.toUpperCase();
+top.append(nm,bg);sm.textContent=(h.value?h.value+" — ":"")+h.recommendation;li.append(top,sm);list.append(li)});
+const leaks=$("h-leaks");leaks.replaceChildren();
+if(d.info_leaks.length){leaks.hidden=false;d.info_leaks.forEach(item=>{const li=document.createElement("li");li.textContent="Banner exposed: "+item;leaks.append(li)})}else{leaks.hidden=true}
+$("h-disc").textContent=d.disclaimer;$("o-headers").hidden=false;st("st-headers","Audit complete","ok")});
+bind("f-phish","st-phish","Inspecting...",async()=>{const d=await post("/api/phishing",{url:$("u-url").value}),c={High:"var(--r)",Elevated:"var(--w)",Caution:"var(--w)"}[d.risk]||"var(--g)",r=$("ring");r.style.setProperty("--p",d.score);r.style.setProperty("--rc",c);$("p-pill").style.setProperty("--rc",c);$("p-score").textContent=d.score;$("p-title").textContent=d.risk;$("p-host").textContent=d.hostname;$("p-pill").textContent=d.risk.toUpperCase();const l=$("p-reasons");l.replaceChildren();d.reasons.forEach(t=>{const li=document.createElement("li");li.textContent=t;l.append(li)});$("p-disc").textContent=d.disclaimer;$("o-phish").hidden=false;st("st-phish","Inspection complete","ok")});
+bind("f-ports","st-ports","Scanning...",async()=>{const d=await post("/api/ports",{target:$("t-host").value,ports:$("t-ports").value,timeout:.45});$("t-label").textContent=d.target;$("t-count").textContent=d.open_ports.length+" open / "+d.checked+" checked";$("t-meta").textContent=d.scope;const l=$("t-open");l.replaceChildren();if(d.open_ports.length)d.open_ports.forEach((p,i)=>{const s=document.createElement("span");s.className="chipp";s.style.animationDelay=i*60+"ms";s.textContent="TCP "+p+" / open";l.append(s)});else l.textContent="No open ports found in the selected set.";$("o-ports").hidden=false;st("st-ports","Scan complete","ok")});
+Q("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="COPIED"}catch{b.textContent="FAILED"}setTimeout(()=>b.textContent="COPY",1100)});
+</script>
+</body>
+</html>
